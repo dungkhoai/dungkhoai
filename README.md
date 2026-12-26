@@ -3,7 +3,9 @@
   <img src="assets/banner-light.svg" width="100%" alt="dungkhoai: tools for building and testing apps">
 </picture>
 
-I build tools that make it faster to see what an app really looks like, point at what is wrong, and check that it got fixed.
+Developer with 10 years of experience across **mobile, web, backend and developer tools**.
+
+Lately I build tools that make it faster to see what an app really looks like, point at what is wrong, and check that it got fixed.
 
 <table>
 <tr>
