@@ -99,15 +99,48 @@ def icon(name, x, y, color, size=16):
     return f'<g transform="translate({x} {y}) scale({size / 16})" fill="none" stroke="{color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{LINES[name]}</g>'
 
 
+def show(cls, delay, body):
+    """Wraps body in an entrance animation. Without animation support the final state is what you see."""
+    return f'<g class="{cls}" style="animation-delay:{delay:.2f}s">{body}</g>'
+
+
+CSS = """
+.cur{animation:type .9s steps(6) .5s both,blink 1.1s steps(1) 1.6s infinite}
+.cmd{animation:cmd .9s steps(6) .5s both}
+.in{animation:in .5s ease-out both}
+.pop{animation:pop .55s cubic-bezier(.3,1.5,.5,1) both;transform-box:fill-box;transform-origin:center}
+.wk{animation:fade .35s ease-out both}
+.ring{stroke-dasharray:1;animation:ring 1.6s ease-in-out both}
+.comet{stroke-dasharray:.1 .9;opacity:0;animation:comet 4s linear 3.4s infinite}
+.grow{animation:grow 1.1s ease-out 2.4s both;transform-origin:60px 0}
+.flame{animation:flame 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.bob{animation:bob 3.6s ease-in-out infinite}
+.hot{animation:hot 2.4s ease-in-out infinite}
+@keyframes type{from{transform:translateX(-82.8px)}}
+@keyframes cmd{from{transform:translateX(-82.8px)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes in{from{opacity:0;transform:translateX(-14px)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+@keyframes fade{from{opacity:0}}
+@keyframes ring{from{stroke-dashoffset:1}}
+@keyframes comet{from{stroke-dashoffset:1;opacity:.9}to{stroke-dashoffset:0;opacity:.9}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes flame{0%,100%{transform:scale(1)}35%{transform:scale(.9,1.14) rotate(-3deg)}70%{transform:scale(1.06,.93) rotate(3deg)}}
+@keyframes bob{0%,60%,100%{transform:none}30%{transform:translateY(-6px)}}
+@keyframes hot{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.comet{display:none}}
+"""
+
+
 def draw(repos, days, avatar, today):
     o = []
     # who
-    o.append(text(70, 78, "~ $ whoami", 23, GREEN, 700, font=MONO, extra=' textLength="138" lengthAdjust="spacingAndGlyphs" xml:space="preserve"'))
+    o.append('<g clip-path="url(#cmd)">' + text(70, 78, "~ $ whoami", 23, GREEN, 700, font=MONO, extra=' textLength="138" lengthAdjust="spacingAndGlyphs" xml:space="preserve"') + "</g>")
     o.append(f'<rect class="cur" x="220" y="59" width="12" height="23" fill="{GREEN}"/>')
     o.append(brand("github", 1100, 28, 40, "#fff"))
-    o.append(f'<image href="{avatar}" x="60" y="100" width="140" height="140" clip-path="url(#av)"/><circle cx="130" cy="170" r="70" fill="none" stroke="{LINE}"/>')
+    o.append(show("pop", 1.4, f'<image href="{avatar}" x="60" y="100" width="140" height="140" clip-path="url(#av)"/><circle cx="130" cy="170" r="70" fill="none" stroke="{LINE}"/>'))
     for i, (ic, s) in enumerate(ABOUT):
-        o.append(icon(ic, 236, 112 + i * 34, DIM, 20) + text(268, 128.5 + i * 34, s, 19))
+        o.append(show("in", 1.6 + i * .15, icon(ic, 236, 112 + i * 34, DIM, 20) + text(268, 128.5 + i * 34, s, 19)))
 
     # stats
     stars = sum(r["stargazerCount"] for r in repos)
@@ -121,61 +154,65 @@ def draw(repos, days, avatar, today):
     rows += [("box", "#34d399", "Public projects:", len(repos)), ("up", "#60a5fa", "Releases:", sum(r["releases"]["totalCount"] for r in repos))]
     rows += [("tag", "#a78bfa", "Latest release:", rel[-1]["tagName"])] if rel else []
     rows += [("code", "#f87171", "Languages used:", len(size))]
-    o.append(text(640, 124, f"{LOGIN}'s GitHub Stats", 19, weight=600))
+    o.append(show("in", 1.8, text(640, 124, f"{LOGIN}'s GitHub Stats", 19, weight=600)))
     step = 123 / (len(rows) - 1)
     for i, (ic, col, k, v) in enumerate(rows):
         y = round(163 + i * step, 1)
-        o.append(icon(ic, 640, y - 14.5, col, 18) + text(668, y, k, 17) + text(890, y, v, 17, anchor="end"))
-    o.append(f'<circle cx="1050" cy="209" r="87.500" fill="none" stroke="{BLUE}" stroke-width="12"/>')
-    o.append(text(1050, 220, YEARS, 50, weight=700, anchor="middle") + text(1050, 246, "years", 15, DIM, anchor="middle"))
+        o.append(show("in", 1.95 + i * .15, icon(ic, 640, y - 14.5, col, 18) + text(668, y, k, 17) + text(890, y, v, 17, anchor="end")))
+    ring = 'cx="1050" cy="209" r="87.500" fill="none" stroke-width="12" pathLength="1" transform="rotate(-90 1050 209)"'
+    o.append(f'<circle class="ring" style="animation-delay:1.6s" {ring} stroke="{BLUE}"/><circle class="comet" {ring} stroke="#b9cdff"/>')
+    o.append(show("pop", 2.4, text(1050, 220, YEARS, 50, weight=700, anchor="middle") + text(1050, 246, "years", 15, DIM, anchor="middle")))
 
     # streak
     total, (now, best) = sum(days.values()), streaks(days, today)
-    for x, v, k in [(117, total, "Commits"), (230, now, "Current streak"), (343, best, "Longest streak")]:
-        o.append(text(x, 412, v, 28, weight=600, anchor="middle") + text(x, 460, k, 15, DIM, anchor="middle"))
-    o.append(f'<path d="M173.500 376v72M286.500 376v72" stroke="{LINE}"/>')
-    o.append(f'<path d="M212 373.500A34 34 0 1 0 248 373.500" fill="none" stroke="{GREEN}" stroke-width="4" stroke-linecap="round"/>')
-    o.append(f'<path transform="translate(219 352)" fill="{GREEN}" d="M12 0c1 4 7 7 7 14a8 8 0 0 1-16 0c0-3 1.500-5 3-6.500 0 2 .8 3 2 3.500C7.500 7 9 3 12 0z"/>')
+    for i, (x, v, k) in enumerate([(117, total, "Commits"), (230, now, "Current streak"), (343, best, "Longest streak")]):
+        o.append(show("pop", 2.2 + i * .15, text(x, 412, v, 28, weight=600, anchor="middle") + text(x, 460, k, 15, DIM, anchor="middle")))
+    o.append(show("wk", 2.2, f'<path d="M173.500 376v72M286.500 376v72" stroke="{LINE}"/>'))
+    o.append(f'<path class="ring" pathLength="1" style="animation-delay:2.2s" d="M212 373.500A34 34 0 1 0 248 373.500" fill="none" stroke="{GREEN}" stroke-width="4" stroke-linecap="round"/>')
+    o.append(show("pop", 2.9, f'<g class="flame"><path transform="translate(219 352)" fill="{GREEN}" d="M12 0c1 4 7 7 7 14a8 8 0 0 1-16 0c0-3 1.500-5 3-6.500 0 2 .8 3 2 3.500C7.500 7 9 3 12 0z"/></g>'))
 
     # languages
     top = sorted(size.items(), key=lambda s: -s[1])[:5]
     x, sum_ = 60.0, sum(v for _, v in top) or 1
-    o.append('<g clip-path="url(#bar)">')
+    o.append('<g class="grow"><g clip-path="url(#bar)">')
     for n, v in top:
         w = 340 * v / sum_
         o.append(rect(round(x, 2), 496, round(w + .5, 2), 10, color[n]))
         x += w
-    o.append("</g>")
+    o.append("</g></g>")
     for i, (n, v) in enumerate(top):
         cx, y = 64 + (i % 2) * 150, 533 + (i // 2) * 24
-        o.append(f'<circle cx="{cx}" cy="{y - 5}" r="5" fill="{color[n]}"/>' + text(cx + 11, y, n, 15))
+        o.append(show("in", 2.7 + i * .12, f'<circle cx="{cx}" cy="{y - 5}" r="5" fill="{color[n]}"/>' + text(cx + 11, y, n, 15)))
 
     # tiles
     for i, (n, bg, fg) in enumerate(TILES):
         x = 495 + i * 101
-        o.append(rect(x, 352, 86, 86, bg, 20) + brand(n, x + 18, 370, 50, fg))
+        o.append(show("pop", 2.2 + i * .1, show("bob", 4 + i * .18, rect(x, 352, 86, 86, bg, 20) + brand(n, x + 18, 370, 50, fg))))
 
     # heat map
-    o.append(text(479, 479, f"{total:,} commits to public projects in the last year", 16, weight=600))
+    o.append(show("in", 2.3, text(479, 479, f"{total:,} commits to public projects in the last year", 16, weight=600)))
     first = today - dt.timedelta((today.weekday() + 1) % 7 + 52 * 7)
-    peak, month, last = max(days.values(), default=1), None, -9
+    peak, month, last, weeks = max(days.values(), default=1), None, -9, {}
     for n in range((today - first).days + 1):
         d = first + dt.timedelta(n)
         wk, c = n // 7, days.get(str(d), 0)
         if n % 7 == 0 and d.month != month:
             month = d.month
             if wk - last > 2 and (first + dt.timedelta(21)).month == month or wk > 2:
-                o.append(text(479 + wk * 12, 498, d.strftime("%b"), 11))
+                o.append(show("wk", 2.4 + wk * .03, text(479 + wk * 12, 498, d.strftime("%b"), 11)))
                 last = wk
-        o.append(rect(479 + wk * 12, 502 + n % 7 * 12, 10, 10, HEAT[0 if not c else 1 + min(3, (c - 1) * 4 // peak)], 2))
-    o.append(text(1020, 598, "Less", 11, anchor="end") + "".join(rect(1028 + i * 9, 591, 7, 7, h, 1.5) for i, h in enumerate(HEAT)) + text(1077, 598, "More", 11))
+        cell = rect(479 + wk * 12, 502 + n % 7 * 12, 10, 10, HEAT[0 if not c else 1 + min(3, (c - 1) * 4 // peak)], 2)
+        weeks.setdefault(wk, []).append(show("hot", 4.5 + n % 7 * .2, cell) if c else cell)
+    o += [show("wk", 2.4 + wk * .03, "".join(cells)) for wk, cells in weeks.items()]
+    o.append(show("wk", 4, text(1020, 598, "Less", 11, anchor="end") + "".join(rect(1028 + i * 9, 591, 7, 7, h, 1.5) for i, h in enumerate(HEAT)) + text(1077, 598, "More", 11)))
 
     label = f"{LOGIN}: developer with {YEARS} years of experience in mobile, web, backend and developer tools. {total} commits to {len(repos)} public projects in the last year."
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="{escape(label)}">
 <title>{escape(label)}</title>
 <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0d1117"/><stop offset="1" stop-color="#21262d"/></linearGradient>
+<clipPath id="cmd"><rect class="cmd" x="66" y="52" width="142.500" height="40"/></clipPath>
 <clipPath id="av"><circle cx="130" cy="170" r="70"/></clipPath><clipPath id="bar"><rect x="60" y="496" width="340" height="10" rx="5"/></clipPath></defs>
-<style>.cur{{animation:b 1.1s steps(1) infinite}}@keyframes b{{50%{{opacity:0}}}}@media (prefers-reduced-motion:reduce){{.cur{{animation:none}}}}</style>
+<style>{CSS}</style>
 <rect x=".5" y=".5" width="1199" height="629" rx="16" fill="url(#bg)" stroke="{LINE}"/>
 {chr(10).join(o)}
 </svg>
