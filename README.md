@@ -5,9 +5,31 @@
 
 Developer with 10 years of experience across **mobile, web, backend and developer tools**.
 
-Lately I build tools that make it faster to see what an app really looks like, point at what is wrong, and check that it got fixed.
+Lately I build open source tools that make it faster to see what an app really looks like, point at what is wrong, and check that it got fixed.
+
+## [Remote Simulator](https://github.com/dungkhoai/remote-simulator)
+
+[![Release](https://img.shields.io/github/v/release/dungkhoai/remote-simulator?label=release&color=0a6fd6)](https://github.com/dungkhoai/remote-simulator/releases/latest)
+![Server](https://img.shields.io/badge/server-macOS%20%7C%20Linux-444)
+![App](https://img.shields.io/badge/app-iOS%20%7C%20Android-444)
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/simulator-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/simulator-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/simulator-wide-dark.svg">
+  <img src="assets/simulator-wide-light.svg" width="100%" alt="A phone controlling the iOS Simulator and Android Emulator running on a computer">
+</picture>
+
+Use the apps in your iOS Simulator and Android Emulator from the phone in your hand, on the same Wi-Fi or away from it. Measure layouts, record the screen, and circle a bug to save a report with its log.
+
+**Rust** server · **SwiftUI** and **Jetpack Compose** apps
+
+[Get started](https://github.com/dungkhoai/remote-simulator#quick-start) · [Download](https://github.com/dungkhoai/remote-simulator/releases/latest)
 
 ## [Meatro Flow](https://github.com/dungkhoai/meatro-flow)
+
+[![Release](https://img.shields.io/github/v/release/dungkhoai/meatro-flow?label=release&color=0a6fd6)](https://github.com/dungkhoai/meatro-flow/releases/latest)
+![Desktop](https://img.shields.io/badge/desktop-Linux%20%7C%20macOS%20%7C%20Windows-444)
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/meatro-dark.svg">
@@ -20,24 +42,12 @@ A map of every screen in an Android, iOS or web app, with real screenshots and t
 
 **Rust** · desktop app, CLI and web viewer · captures with [Maestro](https://maestro.dev)
 
-[Download for Linux, macOS and Windows](https://github.com/dungkhoai/meatro-flow/releases/latest)<br><sub>App and docs in English and Vietnamese</sub>
+[Learn more](https://github.com/dungkhoai/meatro-flow#readme) · [Download](https://github.com/dungkhoai/meatro-flow/releases/latest)
 
-## [Remote Simulator](https://github.com/dungkhoai/ios-remote-simulator)
+## [clean-my-mac](https://github.com/dungkhoai/clean-my-mac)
 
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/simulator-dark.svg">
-  <source media="(max-width: 600px)" srcset="assets/simulator-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/simulator-wide-dark.svg">
-  <img src="assets/simulator-wide-light.svg" width="100%" alt="An iPhone controlling the iOS Simulator running on a Mac">
-</picture>
-
-Control the iOS Simulator on your Mac from your iPhone, on the same Wi-Fi or away from it. Measure layouts, record the screen, and circle a bug to save a report with its log.
-
-**Swift** and **Python** · SwiftUI app, Mac server
-
-[Set it up](https://github.com/dungkhoai/ios-remote-simulator#readme)<br><sub>App in Vietnamese, docs in English and Vietnamese</sub>
+A [Claude Code](https://claude.com/claude-code) skill that clears the disk space developers lose to build output, dependencies, simulators and unused Docker images. It asks which projects you are still working on before it deletes anything.
 
 ---
 
-
-Both have an [MCP](https://modelcontextprotocol.io) server, so a coding agent such as Claude Code can read the marked bugs and their screenshots directly.
+Remote Simulator and Meatro Flow both have an [MCP](https://modelcontextprotocol.io) server, so a coding agent such as Claude Code can read the marked bugs and their screenshots directly. Both are in English and Vietnamese.
