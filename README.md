@@ -20,7 +20,7 @@ A map of every screen in an Android, iOS or web app, with real screenshots and t
 
 **Rust** · desktop app, CLI and web viewer · captures with [Maestro](https://maestro.dev)
 
-[Download for Linux, macOS and Windows](https://github.com/dungkhoai/meatro-flow/releases/latest)<br><sub>App and docs in Vietnamese</sub>
+[Download for Linux, macOS and Windows](https://github.com/dungkhoai/meatro-flow/releases/latest)<br><sub>App and docs in English and Vietnamese</sub>
 
 ## [Remote Simulator](https://github.com/dungkhoai/ios-remote-simulator)
 
