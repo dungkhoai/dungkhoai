@@ -1,7 +1,4 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img src="assets/banner-light.svg" width="100%" alt="dungkhoai: tools for building and testing apps">
-</picture>
+<img src="assets/card.svg" width="100%" alt="dungkhoai: 10 years of experience in mobile, web, backend and developer tools. Live GitHub stats, languages and commit activity.">
 
 Developer with 10 years of experience across **mobile, web, backend and developer tools**.
 
