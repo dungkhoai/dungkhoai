@@ -1,4 +1,4 @@
-"""Draws assets/card.svg from public GitHub data. Needs only Python 3 and GH_TOKEN."""
+"""Draws assets/card.svg and assets/card-mobile.svg from public GitHub data. Needs only Python 3 and GH_TOKEN."""
 import base64, datetime as dt, json, os, re, urllib.request
 from html import escape
 from pathlib import Path
@@ -132,12 +132,23 @@ CSS = """
 """
 
 
-def draw(repos, days, avatar, today):
+# Where each part goes on the narrow card for phones: x, y, scale
+NARROW = {"who": (-30, -28, 1), "stats": (-610, 136, 1), "ring": (-394, 194.5, .72), "streak": (0, 110, 1),
+          "langs": (-40.6, 18.7, 1.176), "tiles": (-305.1, 491.7, .677), "heat": (-449, 347, 1), "legend": (-675, 347, 1)}
+
+
+def draw(repos, days, avatar, today, narrow=False):
     o = []
+
+    def part(name):
+        x, y, k = NARROW[name] if narrow else (0, 0, 1)
+        o.append(("</g>" if o else "") + f'<g transform="translate({x} {y}) scale({k})">')
+
+    part("who")
     # who
     o.append('<g clip-path="url(#cmd)">' + text(70, 78, "~ $ whoami", 23, GREEN, 700, font=MONO, extra=' textLength="138" lengthAdjust="spacingAndGlyphs" xml:space="preserve"') + "</g>")
     o.append(f'<rect class="cur" x="220" y="59" width="12" height="23" fill="{GREEN}"/>')
-    o.append(brand("github", 1100, 28, 40, "#fff"))
+    o.append(brand("github", *((428, 58, 32) if narrow else (1100, 28, 40)), "#fff"))
     o.append(show("pop", 1.4, f'<image href="{avatar}" x="60" y="100" width="140" height="140" clip-path="url(#av)"/><circle cx="130" cy="170" r="70" fill="none" stroke="{LINE}"/>'))
     for i, (ic, s) in enumerate(ABOUT):
         o.append(show("in", 1.6 + i * .15, icon(ic, 236, 112 + i * 34, DIM, 20) + text(268, 128.5 + i * 34, s, 19)))
@@ -154,17 +165,20 @@ def draw(repos, days, avatar, today):
     rows += [("box", "#34d399", "Public projects:", len(repos)), ("up", "#60a5fa", "Releases:", sum(r["releases"]["totalCount"] for r in repos))]
     rows += [("tag", "#a78bfa", "Latest release:", rel[-1]["tagName"])] if rel else []
     rows += [("code", "#f87171", "Languages used:", len(size))]
+    part("stats")
     o.append(show("in", 1.8, text(640, 124, f"{LOGIN}'s GitHub Stats", 19, weight=600)))
     step = 123 / (len(rows) - 1)
     for i, (ic, col, k, v) in enumerate(rows):
         y = round(163 + i * step, 1)
         o.append(show("in", 1.95 + i * .15, icon(ic, 640, y - 14.5, col, 18) + text(668, y, k, 17) + text(890, y, v, 17, anchor="end")))
+    part("ring")
     ring = 'cx="1050" cy="209" r="87.500" fill="none" stroke-width="12" pathLength="1" transform="rotate(-90 1050 209)"'
     o.append(f'<circle class="ring" style="animation-delay:1.6s" {ring} stroke="{BLUE}"/><circle class="comet" {ring} stroke="#b9cdff"/>')
     o.append(show("pop", 2.4, text(1050, 220, YEARS, 50, weight=700, anchor="middle") + text(1050, 246, "years", 15, DIM, anchor="middle")))
 
     # streak
     total, (now, best) = sum(days.values()), streaks(days, today)
+    part("streak")
     for i, (x, v, k) in enumerate([(117, total, "Commits"), (230, now, "Current streak"), (343, best, "Longest streak")]):
         o.append(show("pop", 2.2 + i * .15, text(x, 412, v, 28, weight=600, anchor="middle") + text(x, 460, k, 15, DIM, anchor="middle")))
     o.append(show("wk", 2.2, f'<path d="M173.500 376v72M286.500 376v72" stroke="{LINE}"/>'))
@@ -174,6 +188,7 @@ def draw(repos, days, avatar, today):
     # languages
     top = sorted(size.items(), key=lambda s: -s[1])[:5]
     x, sum_ = 60.0, sum(v for _, v in top) or 1
+    part("langs")
     o.append('<g class="grow"><g clip-path="url(#bar)">')
     for n, v in top:
         w = 340 * v / sum_
@@ -185,13 +200,15 @@ def draw(repos, days, avatar, today):
         o.append(show("in", 2.7 + i * .12, f'<circle cx="{cx}" cy="{y - 5}" r="5" fill="{color[n]}"/>' + text(cx + 11, y, n, 15)))
 
     # tiles
+    part("tiles")
     for i, (n, bg, fg) in enumerate(TILES):
         x = 495 + i * 101
         o.append(show("pop", 2.2 + i * .1, show("bob", 4 + i * .18, rect(x, 352, 86, 86, bg, 20) + brand(n, x + 18, 370, 50, fg))))
 
     # heat map
+    part("heat")
     o.append(show("in", 2.3, text(479, 479, f"{total:,} commits to public projects in the last year", 16, weight=600)))
-    first = today - dt.timedelta((today.weekday() + 1) % 7 + 52 * 7)
+    first = today - dt.timedelta((today.weekday() + 1) % 7 + (32 if narrow else 52) * 7)
     peak, month, last, weeks = max(days.values(), default=1), None, -9, {}
     for n in range((today - first).days + 1):
         d = first + dt.timedelta(n)
@@ -204,16 +221,18 @@ def draw(repos, days, avatar, today):
         cell = rect(479 + wk * 12, 502 + n % 7 * 12, 10, 10, HEAT[0 if not c else 1 + min(3, (c - 1) * 4 // peak)], 2)
         weeks.setdefault(wk, []).append(show("hot", 4.5 + n % 7 * .2, cell) if c else cell)
     o += [show("wk", 2.4 + wk * .03, "".join(cells)) for wk, cells in weeks.items()]
-    o.append(show("wk", 4, text(1020, 598, "Less", 11, anchor="end") + "".join(rect(1028 + i * 9, 591, 7, 7, h, 1.5) for i, h in enumerate(HEAT)) + text(1077, 598, "More", 11)))
+    part("legend")
+    o.append(show("wk", 4, text(1020, 598, "Less", 11, anchor="end") + "".join(rect(1028 + i * 9, 591, 7, 7, h, 1.5) for i, h in enumerate(HEAT)) + text(1077, 598, "More", 11)) + "</g>")
+    w, h = (460, 975) if narrow else (1200, 630)
 
     label = f"{LOGIN}: developer with {YEARS} years of experience in mobile, web, backend and developer tools. {total} commits to {len(repos)} public projects in the last year."
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="{escape(label)}">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{escape(label)}">
 <title>{escape(label)}</title>
 <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0d1117"/><stop offset="1" stop-color="#21262d"/></linearGradient>
 <clipPath id="cmd"><rect class="cmd" x="66" y="52" width="142.500" height="40"/></clipPath>
 <clipPath id="av"><circle cx="130" cy="170" r="70"/></clipPath><clipPath id="bar"><rect x="60" y="496" width="340" height="10" rx="5"/></clipPath></defs>
 <style>{CSS}</style>
-<rect x=".5" y=".5" width="1199" height="629" rx="16" fill="url(#bg)" stroke="{LINE}"/>
+<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="16" fill="url(#bg)" stroke="{LINE}"/>
 {chr(10).join(o)}
 </svg>
 '''
@@ -221,7 +240,6 @@ def draw(repos, days, avatar, today):
 
 if __name__ == "__main__":
     today = dt.datetime.now(dt.timezone.utc).date()
-    out = HERE.parent / "assets/card.svg"
-    svg = draw(*load(today - dt.timedelta(371)), today)
-    out.write_text(svg)
-    print(f"{out.name}: {len(svg) // 1024} KB")
+    data = load(today - dt.timedelta(371))
+    for name, narrow in [("card", False), ("card-mobile", True)]:
+        (HERE.parent / f"assets/{name}.svg").write_text(draw(*data, today, narrow))
